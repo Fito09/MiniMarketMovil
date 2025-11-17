@@ -1,0 +1,454 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  Image,
+  TouchableOpacity,
+  Alert,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useAuthStore } from '../../store/authStore';
+import { useThemeStore } from '../../store/themeStore';
+import { useCartStore } from '../../store/cartStore';
+import { lightTheme, darkTheme, spacing, fontSize, borderRadius } from '../../constants/theme';
+import { Card } from '../../components/Card';
+import { Button } from '../../components/Button';
+import { supabase } from '../../lib/supabase';
+
+interface CartScreenProps {
+  navigation: any;
+}
+
+export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
+  const { isDark } = useThemeStore();
+  const theme = isDark ? darkTheme : lightTheme;
+  const { user } = useAuthStore();
+  const { items, total, updateQuantity, removeItem, clearCart } = useCartStore();
+
+  const [loading, setLoading] = useState(false);
+  const [deliveryType, setDeliveryType] = useState<'Recoger en tienda' | 'Entrega a domicilio'>('Recoger en tienda');
+
+  const handleCheckout = async () => {
+    if (items.length === 0) {
+      Alert.alert('Carrito vacío', 'Agrega productos antes de continuar');
+      return;
+    }
+
+    if (!user) {
+      Alert.alert('Error', 'Debes iniciar sesión para continuar');
+      return;
+    }
+
+    if (deliveryType === 'Entrega a domicilio' && !user.direccion) {
+      Alert.alert(
+        'Dirección requerida',
+        'Por favor actualiza tu dirección en el perfil antes de solicitar entrega a domicilio'
+      );
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // 1. Obtener el id_cliente desde la tabla cliente
+      const { data: clienteData, error: clienteError } = await supabase
+        .from('cliente')
+        .select('id_cliente')
+        .eq('id_usuario', user.id_usuario)
+        .maybeSingle();
+
+      if (clienteError) {
+        throw new Error('Error al buscar el cliente: ' + clienteError.message);
+      }
+
+      if (!clienteData) {
+        throw new Error('Tu usuario no está registrado como cliente. Por favor contacta al administrador.');
+      }
+
+      // 2. Obtener un empleado para asignar la venta (puede ser cualquiera)
+      const { data: empleadoData, error: empleadoError } = await supabase
+        .from('empleado')
+        .select('id_empleado')
+        .limit(1)
+        .single();
+
+      if (empleadoError || !empleadoData) {
+        throw new Error('No hay empleados disponibles para procesar la venta');
+      }
+
+      // 3. Crear venta
+      const { data: venta, error: ventaError } = await supabase
+        .from('venta')
+        .insert([
+          {
+            id_cliente: (clienteData as any).id_cliente,
+            id_empleado: (empleadoData as any).id_empleado,
+            total: total,
+          },
+        ] as any)
+        .select()
+        .single();
+
+      if (ventaError) throw ventaError;
+
+      // 4. Crear detalles de la venta
+      const detalles = items.map((item) => ({
+        id_venta: (venta as any).id_venta,
+        id_producto: item.id_producto,
+        cantidad: item.cantidad,
+        precio_unitario: item.precio,
+      }));
+
+      const { error: detallesError } = await supabase
+        .from('detalle_venta')
+        .insert(detalles as any);
+
+      if (detallesError) throw detallesError;
+
+      // 5. Actualizar stock de productos
+      for (const item of items) {
+        const { error: stockError } = await supabase
+          .from('producto')
+          .update({ stock: item.stock - item.cantidad } as any)
+          .eq('id_producto', item.id_producto);
+
+        if (stockError) throw stockError;
+      }
+
+      clearCart();
+      Alert.alert(
+        'Venta realizada',
+        `Tu venta #${(venta as any).id_venta} ha sido confirmada exitosamente por $${total}`,
+        [
+          {
+            text: 'Ver pedidos',
+            onPress: () => navigation.navigate('MyOrders'),
+          },
+          {
+            text: 'Continuar comprando',
+            onPress: () => navigation.navigate('Home'),
+          },
+        ]
+      );
+    } catch (error: any) {
+      console.error('Error creating order:', error);
+      Alert.alert('Error', error.message || 'No se pudo procesar la venta. Intenta nuevamente.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderCartItem = ({ item }: { item: any }) => (
+    <Card style={styles.cartItem}>
+      <View style={styles.itemContent}>
+        {item.imagen_url ? (
+          <Image source={{ uri: item.imagen_url }} style={styles.itemImage} />
+        ) : (
+          <View style={[styles.itemImagePlaceholder, { backgroundColor: theme.surface }]}>
+            <Ionicons name="image-outline" size={32} color={theme.textSecondary} />
+          </View>
+        )}
+
+        <View style={styles.itemInfo}>
+          <Text style={[styles.itemName, { color: theme.text }]} numberOfLines={2}>
+            {item.nombre}
+          </Text>
+          <Text style={[styles.itemPrice, { color: theme.primary }]}>
+            ${item.precio.toLocaleString()}
+          </Text>
+
+          <View style={styles.quantityContainer}>
+            <TouchableOpacity
+              style={[styles.quantityButton, { backgroundColor: theme.surface }]}
+              onPress={() => updateQuantity(item.id_producto, item.cantidad - 1)}
+            >
+              <Ionicons name="remove" size={20} color={theme.text} />
+            </TouchableOpacity>
+
+            <Text style={[styles.quantity, { color: theme.text }]}>{item.cantidad}</Text>
+
+            <TouchableOpacity
+              style={[styles.quantityButton, { backgroundColor: theme.surface }]}
+              onPress={() => updateQuantity(item.id_producto, item.cantidad + 1)}
+              disabled={item.cantidad >= item.stock}
+            >
+              <Ionicons name="add" size={20} color={theme.text} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={styles.removeButton}
+          onPress={() => removeItem(item.id_producto)}
+        >
+          <Ionicons name="trash-outline" size={24} color={theme.error} />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.itemFooter}>
+        <Text style={[styles.subtotalLabel, { color: theme.textSecondary }]}>Subtotal:</Text>
+        <Text style={[styles.subtotalValue, { color: theme.text }]}>
+          ${(item.precio * item.cantidad).toLocaleString()}
+        </Text>
+      </View>
+    </Card>
+  );
+
+  return (
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={[styles.header, { backgroundColor: theme.primary }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={24} color="#ffffff" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Carrito de Compras</Text>
+        <View style={{ width: 24 }} />
+      </View>
+
+      {items.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Ionicons name="cart-outline" size={80} color={theme.textSecondary} />
+          <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+            Tu carrito está vacío
+          </Text>
+          <Button
+            title="Ir a comprar"
+            onPress={() => navigation.navigate('Home')}
+            style={styles.shopButton}
+          />
+        </View>
+      ) : (
+        <>
+          <FlatList
+            data={items}
+            renderItem={renderCartItem}
+            keyExtractor={(item) => item.id_producto.toString()}
+            contentContainerStyle={styles.listContent}
+          />
+
+          <View style={[styles.footer, { backgroundColor: theme.card, borderTopColor: theme.border }]}>
+            <View style={styles.deliveryOptions}>
+              <Text style={[styles.deliveryTitle, { color: theme.text }]}>Tipo de entrega:</Text>
+              <View style={styles.deliveryButtons}>
+                <TouchableOpacity
+                  style={[
+                    styles.deliveryButton,
+                    deliveryType === 'Recoger en tienda' && { backgroundColor: theme.primary },
+                    { borderColor: theme.border },
+                  ]}
+                  onPress={() => setDeliveryType('Recoger en tienda')}
+                >
+                  <Ionicons
+                    name="storefront"
+                    size={20}
+                    color={deliveryType === 'Recoger en tienda' ? '#ffffff' : theme.text}
+                  />
+                  <Text
+                    style={[
+                      styles.deliveryButtonText,
+                      { color: deliveryType === 'Recoger en tienda' ? '#ffffff' : theme.text },
+                    ]}
+                  >
+                    Recoger
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.deliveryButton,
+                    deliveryType === 'Entrega a domicilio' && { backgroundColor: theme.primary },
+                    { borderColor: theme.border },
+                  ]}
+                  onPress={() => setDeliveryType('Entrega a domicilio')}
+                >
+                  <Ionicons
+                    name="bicycle"
+                    size={20}
+                    color={deliveryType === 'Entrega a domicilio' ? '#ffffff' : theme.text}
+                  />
+                  <Text
+                    style={[
+                      styles.deliveryButtonText,
+                      { color: deliveryType === 'Entrega a domicilio' ? '#ffffff' : theme.text },
+                    ]}
+                  >
+                    Domicilio
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View style={styles.totalContainer}>
+              <Text style={[styles.totalLabel, { color: theme.text }]}>Total:</Text>
+              <Text style={[styles.totalValue, { color: theme.primary }]}>
+                ${total.toLocaleString()}
+              </Text>
+            </View>
+
+            <Button
+              title="Realizar Pedido"
+              onPress={handleCheckout}
+              loading={loading}
+              style={styles.checkoutButton}
+            />
+          </View>
+        </>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.md,
+  },
+  backButton: {
+    padding: spacing.xs,
+  },
+  headerTitle: {
+    color: '#ffffff',
+    fontSize: fontSize.lg,
+    fontWeight: 'bold',
+  },
+  listContent: {
+    padding: spacing.lg,
+  },
+  cartItem: {
+    marginBottom: spacing.md,
+  },
+  itemContent: {
+    flexDirection: 'row',
+    marginBottom: spacing.md,
+  },
+  itemImage: {
+    width: 80,
+    height: 80,
+    borderRadius: borderRadius.md,
+  },
+  itemImagePlaceholder: {
+    width: 80,
+    height: 80,
+    borderRadius: borderRadius.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  itemInfo: {
+    flex: 1,
+    marginLeft: spacing.md,
+  },
+  itemName: {
+    fontSize: fontSize.md,
+    fontWeight: '600',
+    marginBottom: spacing.xs,
+  },
+  itemPrice: {
+    fontSize: fontSize.md,
+    fontWeight: 'bold',
+    marginBottom: spacing.sm,
+  },
+  quantityContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  quantityButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  quantity: {
+    fontSize: fontSize.md,
+    fontWeight: '600',
+    minWidth: 30,
+    textAlign: 'center',
+  },
+  removeButton: {
+    padding: spacing.xs,
+  },
+  itemFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: '#e5e7eb',
+  },
+  subtotalLabel: {
+    fontSize: fontSize.sm,
+  },
+  subtotalValue: {
+    fontSize: fontSize.md,
+    fontWeight: 'bold',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.xl,
+  },
+  emptyText: {
+    fontSize: fontSize.lg,
+    marginTop: spacing.lg,
+    marginBottom: spacing.xl,
+  },
+  shopButton: {
+    minWidth: 200,
+  },
+  footer: {
+    padding: spacing.lg,
+    borderTopWidth: 1,
+  },
+  deliveryOptions: {
+    marginBottom: spacing.md,
+  },
+  deliveryTitle: {
+    fontSize: fontSize.md,
+    fontWeight: '600',
+    marginBottom: spacing.sm,
+  },
+  deliveryButtons: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  deliveryButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+  },
+  deliveryButtonText: {
+    fontSize: fontSize.sm,
+    fontWeight: '600',
+  },
+  totalContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  totalLabel: {
+    fontSize: fontSize.lg,
+    fontWeight: '600',
+  },
+  totalValue: {
+    fontSize: fontSize.xxl,
+    fontWeight: 'bold',
+  },
+  checkoutButton: {
+    width: '100%',
+  },
+});
