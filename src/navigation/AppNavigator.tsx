@@ -22,12 +22,18 @@ import { AttendanceScreen } from '../screens/employee/AttendanceScreen';
 import { AdminHomeScreen } from '../screens/admin/AdminHomeScreen';
 import { InventoryScreen } from '../screens/admin/InventoryScreen';
 import { AllAttendanceScreen } from '../screens/admin/AllAttendanceScreen';
+import { UsersManagementScreen } from '../screens/admin/UsersManagementScreen';
+import { AssignDeliveriesScreen } from '../screens/admin/AssignDeliveriesScreen';
 
 // Pantalla de clientes
 import { ClientHomeScreen } from '../screens/client/ClientHomeScreen';
 import { CartScreen } from '../screens/client/CartScreen';
 import { ProductDetailScreen } from '../screens/client/ProductDetailScreen';
 import { MyOrdersScreen } from '../screens/client/MyOrdersScreen';
+
+// Pantalla de repartidores
+import { DeliveryHomeScreen } from '../screens/delivery/DeliveryHomeScreen';
+import { DeliveryMapScreen } from '../screens/delivery/DeliveryMapScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -79,6 +85,26 @@ const AdminTabNavigator = () => {
           title: 'Asistencia',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="people" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Users"
+        component={UsersManagementScreen}
+        options={{
+          title: 'Usuarios',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person-add" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="AssignDeliveries"
+        component={AssignDeliveriesScreen}
+        options={{
+          title: 'Asignar Repartos',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="send" size={size} color={color} />
           ),
         }}
       />
@@ -164,6 +190,61 @@ const EmployeeTabNavigator = () => {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="time" size={size} color={color} />
           ),
+        }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{
+          title: 'Perfil',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person" size={size} color={color} />
+          ),
+        }}
+      />
+    </Tab.Navigator>
+  );
+};
+
+// Stack Navigator para Delivery Home (incluye mapa)
+const DeliveryHomeStackNavigator = () => {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="DeliveryHomeMain" component={DeliveryHomeScreen} />
+      <Stack.Screen name="DeliveryMap" component={DeliveryMapScreen} />
+    </Stack.Navigator>
+  );
+};
+
+// Navegación para repartidores
+const DeliveryTabNavigator = () => {
+  const { isDark } = useThemeStore();
+  const theme = isDark ? darkTheme : lightTheme;
+
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.textSecondary,
+        tabBarStyle: {
+          backgroundColor: theme.card,
+          borderTopColor: theme.border,
+        },
+        headerStyle: {
+          backgroundColor: theme.primary,
+        },
+        headerTintColor: '#ffffff',
+      }}
+    >
+      <Tab.Screen
+        name="DeliveryHome"
+        component={DeliveryHomeStackNavigator}
+        options={{
+          title: 'Repartos',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="bicycle" size={size} color={color} />
+          ),
+          headerShown: false,
         }}
       />
       <Tab.Screen
@@ -327,6 +408,10 @@ export const AppNavigator = () => {
           </>
         ) : user?.rol === 'admin' ? (
           <Stack.Screen name="AdminApp" component={AdminTabNavigator} />
+        ) : user?.rol === 'repartidor' ? (
+          <Stack.Screen name="DeliveryApp" component={DeliveryTabNavigator} />
+        ) : user?.rol === 'empleado' && user?.cargo === 'Repartidor' ? (
+          <Stack.Screen name="DeliveryApp" component={DeliveryTabNavigator} />
         ) : user?.rol === 'empleado' ? (
           <Stack.Screen name="EmployeeApp" component={EmployeeTabNavigator} />
         ) : (

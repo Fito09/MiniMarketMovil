@@ -48,40 +48,64 @@ export const OrdersScreen: React.FC<OrdersScreenProps> = ({ navigation }) => {
   const [filter, setFilter] = useState<'all' | 'pending' | 'in_progress' | 'completed'>('all');
 
   const loadOrders = async () => {
-    if (!user || !user.id_empleado) return;
-
-    const empleadoId = user.id_empleado;
+    if (!user) return;
 
     try {
       let query = supabase
-        .from('reparto')
+        .from('venta')
         .select(`
-          *,
-          venta:id_venta (
-            total,
-            fecha,
-            cliente:id_cliente (
-              nombre,
-              telefono,
-              direccion
-            )
+          id_venta,
+          fecha,
+          estado,
+          total,
+          id_repartidor,
+          cliente:id_cliente (
+            nombre,
+            telefono,
+            direccion
           )
         `)
-        .eq('id_empleado', empleadoId)
         .order('fecha', { ascending: false });
 
+      // Si es admin (rol admin), mostrar TODOS los repartos
+      // Si es repartidor, mostrar solo sus repartos
+      if (user.rol === 'admin') {
+        // Admin ve todos los repartos asignados
+        query = query.not('id_repartidor', 'is', null);
+      } else if (user.id_empleado) {
+        // Repartidor ve solo sus repartos
+        query = query.eq('id_repartidor', user.id_empleado);
+      } else {
+        setLoading(false);
+        return;
+      }
+
       if (filter === 'pending') {
-        query = query.eq('estado', 'Pendiente');
+        query = query.eq('estado', 'pendiente');
       } else if (filter === 'in_progress') {
-        query = query.eq('estado', 'En proceso');
+        query = query.eq('estado', 'en_ruta');
       } else if (filter === 'completed') {
-        query = query.eq('estado', 'Entregado');
+        query = query.eq('estado', 'entregado');
       }
 
       const { data, error } = await query;
 
       if (error) throw error;
-      setOrders(data || []);
+
+      // Transformar datos para que coincidan con la interfaz Order
+      const ordersData = (data || []).map((venta: any) => ({
+        id_reparto: venta.id_venta, // Usar id_venta como id_reparto
+        id_venta: venta.id_venta,
+        fecha: venta.fecha,
+        estado: venta.estado,
+        venta: {
+          total: venta.total,
+          fecha: venta.fecha,
+          cliente: venta.cliente,
+        },
+      }));
+
+      setOrders(ordersData);
     } catch (error) {
       console.error('Error loading orders:', error);
       Alert.alert('Error', 'No se pudieron cargar los pedidos');

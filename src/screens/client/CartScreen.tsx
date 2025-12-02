@@ -7,6 +7,7 @@ import {
   Image,
   TouchableOpacity,
   Alert,
+  TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/authStore';
@@ -15,7 +16,10 @@ import { useCartStore } from '../../store/cartStore';
 import { lightTheme, darkTheme, spacing, fontSize, borderRadius } from '../../constants/theme';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
+import { LocationPicker } from '../../components/LocationPicker';
 import { supabase } from '../../lib/supabase';
+
+const GOOGLE_MAPS_API_KEY = 'AIzaSyA6yEbJ-qo0hd0cwJiiptD4txGHlHk8_qY';
 
 interface CartScreenProps {
   navigation: any;
@@ -25,10 +29,9 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
   const { isDark } = useThemeStore();
   const theme = isDark ? darkTheme : lightTheme;
   const { user } = useAuthStore();
-  const { items, total, updateQuantity, removeItem, clearCart } = useCartStore();
+  const { items, total, updateQuantity, removeItem, clearCart, deliveryType, deliveryAddress, setDeliveryType, setDeliveryAddress } = useCartStore();
 
   const [loading, setLoading] = useState(false);
-  const [deliveryType, setDeliveryType] = useState<'Recoger en tienda' | 'Entrega a domicilio'>('Recoger en tienda');
 
   const handleCheckout = async () => {
     if (items.length === 0) {
@@ -41,10 +44,10 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
       return;
     }
 
-    if (deliveryType === 'Entrega a domicilio' && !user.direccion) {
+    if (deliveryType === 'Entrega a domicilio' && !deliveryAddress.trim()) {
       Alert.alert(
         'Dirección requerida',
-        'Por favor actualiza tu dirección en el perfil antes de solicitar entrega a domicilio'
+        'Por favor ingresa la dirección de envío'
       );
       return;
     }
@@ -78,7 +81,39 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
         throw new Error('No hay empleados disponibles para procesar la venta');
       }
 
-      // 3. Crear venta
+      // 3. Obtener el repartidor con menos pedidos asignados (si es entrega a domicilio)
+      let id_repartidor = null;
+      if (deliveryType === 'Entrega a domicilio') {
+        // Obtener todos los repartidores (usuarios con rol 'repartidor')
+        const { data: repartidores, error: repartidoresError } = await supabase
+          .from('empleado')
+          .select('id_empleado, usuario:id_usuario(rol)')
+          .eq('usuario.rol', 'repartidor');
+
+        if (!repartidoresError && repartidores && repartidores.length > 0) {
+          // Contar pedidos pendientes para cada repartidor
+          let repartidorConMenosPedidos = (repartidores[0] as any).id_empleado;
+          let menorCantidad = Infinity;
+
+          for (const repartidor of repartidores) {
+            const { count, error: countError } = await supabase
+              .from('venta')
+              .select('*', { count: 'exact', head: true })
+              .eq('id_repartidor', (repartidor as any).id_empleado)
+              .in('estado', ['pendiente', 'recogido', 'en_ruta']);
+
+            const cantidad = !countError ? (count || 0) : 0;
+            if (cantidad < menorCantidad) {
+              menorCantidad = cantidad;
+              repartidorConMenosPedidos = (repartidor as any).id_empleado;
+            }
+          }
+
+          id_repartidor = repartidorConMenosPedidos;
+        }
+      }
+
+      // 4. Crear venta
       const { data: venta, error: ventaError } = await supabase
         .from('venta')
         .insert([
@@ -86,6 +121,10 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
             id_cliente: (clienteData as any).id_cliente,
             id_empleado: (empleadoData as any).id_empleado,
             total: total,
+            tipo_entrega: deliveryType,
+            direccion_envio: deliveryType === 'Entrega a domicilio' ? deliveryAddress : null,
+            id_repartidor: id_repartidor,
+            estado: 'pendiente',
           },
         ] as any)
         .select()
@@ -93,7 +132,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
 
       if (ventaError) throw ventaError;
 
-      // 4. Crear detalles de la venta
+      // 5. Crear detalles de la venta
       const detalles = items.map((item) => ({
         id_venta: (venta as any).id_venta,
         id_producto: item.id_producto,
@@ -107,7 +146,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
 
       if (detallesError) throw detallesError;
 
-      // 5. Actualizar stock de productos
+      // 6. Actualizar stock de productos
       for (const item of items) {
         const { error: stockError } = await supabase
           .from('producto')
@@ -115,6 +154,34 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
           .eq('id_producto', item.id_producto);
 
         if (stockError) throw stockError;
+      }
+
+      // 7. Obtener datos del cliente para la notificación
+      const { data: clienteInfo } = await supabase
+        .from('cliente')
+        .select('nombre, telefono')
+        .eq('id_cliente', (clienteData as any).id_cliente)
+        .single();
+
+      // 8. Crear notificación para el repartidor (si es entrega a domicilio)
+      if (id_repartidor && clienteInfo) {
+        const { error: notifError } = await supabase
+          .from('notificaciones')
+          .insert([
+            {
+              id_repartidor: id_repartidor,
+              id_venta: (venta as any).id_venta,
+              tipo: 'nuevo_pedido',
+              titulo: '🚚 Nuevo Pedido Asignado',
+              mensaje: `Nuevo pedido para ${clienteInfo.nombre}. Total: $${total}`,
+              leida: false,
+              fecha: new Date().toISOString(),
+            },
+          ] as any);
+
+        if (notifError) {
+          console.warn('Error creating notification:', notifError);
+        }
       }
 
       clearCart();
@@ -279,6 +346,20 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
               </View>
             </View>
 
+            {deliveryType === 'Entrega a domicilio' && (
+              <View style={styles.addressContainer}>
+                <Text style={[styles.addressLabel, { color: theme.text }]}>Dirección de envío:</Text>
+                <LocationPicker
+                  value={deliveryAddress}
+                  onLocationSelected={(address, latitude, longitude) => {
+                    setDeliveryAddress(address);
+                  }}
+                  googleMapsApiKey={GOOGLE_MAPS_API_KEY}
+                  placeholder="Selecciona tu dirección"
+                />
+              </View>
+            )}
+
             <View style={styles.totalContainer}>
               <Text style={[styles.totalLabel, { color: theme.text }]}>Total:</Text>
               <Text style={[styles.totalValue, { color: theme.primary }]}>
@@ -433,6 +514,21 @@ const styles = StyleSheet.create({
   deliveryButtonText: {
     fontSize: fontSize.sm,
     fontWeight: '600',
+  },
+  addressContainer: {
+    marginBottom: spacing.md,
+  },
+  addressLabel: {
+    fontSize: fontSize.md,
+    fontWeight: '600',
+    marginBottom: spacing.sm,
+  },
+  addressInput: {
+    borderWidth: 1,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    fontSize: fontSize.md,
+    minHeight: 80,
   },
   totalContainer: {
     flexDirection: 'row',

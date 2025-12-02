@@ -13,6 +13,8 @@ export interface CartItem {
 interface CartState {
   items: CartItem[];
   total: number;
+  deliveryType: 'Recoger en tienda' | 'Entrega a domicilio';
+  deliveryAddress: string;
   
   // Actions
   addItem: (product: Omit<CartItem, 'cantidad'>, cantidad?: number) => void;
@@ -21,11 +23,15 @@ interface CartState {
   clearCart: () => void;
   loadCart: () => Promise<void>;
   getItemCount: () => number;
+  setDeliveryType: (type: 'Recoger en tienda' | 'Entrega a domicilio') => void;
+  setDeliveryAddress: (address: string) => void;
 }
 
 export const useCartStore = create<CartState>((set, get) => ({
   items: [],
   total: 0,
+  deliveryType: 'Recoger en tienda',
+  deliveryAddress: '',
 
   addItem: (product, cantidad = 1) => {
     const items = get().items;
@@ -106,5 +112,13 @@ export const useCartStore = create<CartState>((set, get) => ({
 
   getItemCount: () => {
     return get().items.reduce((sum, item) => sum + item.cantidad, 0);
+  },
+
+  setDeliveryType: (type) => {
+    set({ deliveryType: type });
+  },
+
+  setDeliveryAddress: (address) => {
+    set({ deliveryAddress: address });
   },
 }));

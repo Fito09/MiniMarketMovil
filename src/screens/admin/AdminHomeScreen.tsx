@@ -89,6 +89,12 @@ export const AdminHomeScreen: React.FC<AdminHomeScreenProps> = ({ navigation }) 
       badge: stats.productosStockBajo > 0 ? stats.productosStockBajo : undefined,
     },
     {
+      title: 'Asignar Repartos',
+      icon: 'send-outline',
+      color: theme.success,
+      onPress: () => navigation.navigate('AssignDeliveries'),
+    },
+    {
       title: 'Asistencia de Empleados',
       icon: 'people-outline',
       color: theme.secondary,

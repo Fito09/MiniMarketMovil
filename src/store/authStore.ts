@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export type UserRole = 'cliente' | 'empleado' | 'admin';
+export type UserRole = 'cliente' | 'empleado' | 'admin' | 'repartidor';
 
 export interface User {
   id_usuario: number;
@@ -90,7 +90,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             credito: clienteData.credito,
           };
         }
-      } else if (usuarioData.rol === 'empleado' || usuarioData.rol === 'admin') {
+      } else if (usuarioData.rol === 'empleado' || usuarioData.rol === 'admin' || usuarioData.rol === 'repartidor') {
         const { data: empleadoData } = await supabase
           .from('empleado')
           .select('*')

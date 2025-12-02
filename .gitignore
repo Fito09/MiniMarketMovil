@@ -1,36 +1,35 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+# This file is automatically added by @npmcli/template-oss. Do not edit.
 
-# dependencies
-node_modules/
+# ignore everything in the root
+/*
 
-# Expo
-.expo/
-dist/
-web-build/
-
-# Native
-*.orig.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-
-# Metro
-.metro-health-check*
-
-# debug
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-
-# macOS
-.DS_Store
-*.pem
-
-# local env files
-.env*.local
-.env
-
-# typescript
-*.tsbuildinfo
+!**/.gitignore
+!/.commitlintrc.js
+!/.eslint.config.js
+!/.eslintrc.js
+!/.eslintrc.local.*
+!/.git-blame-ignore-revs
+!/.github/
+!/.gitignore
+!/.npmrc
+!/.prettierignore
+!/.prettierrc.js
+!/.release-please-manifest.json
+!/bin/
+!/CHANGELOG*
+!/CODE_OF_CONDUCT.md
+!/CONTRIBUTING.md
+!/docs/
+!/lib/
+!/LICENSE*
+!/map.js
+!/package.json
+!/README*
+!/release-please-config.json
+!/scripts/
+!/SECURITY.md
+!/src/
+!/tap-snapshots/
+!/test/
+!/tsconfig.json
+tap-testdir*/

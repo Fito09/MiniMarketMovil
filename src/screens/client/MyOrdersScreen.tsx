@@ -29,6 +29,10 @@ interface Order {
   total: number;
   items: OrderItem[];
   empleado_nombre?: string;
+  estado: 'pendiente' | 'recogido' | 'en_ruta' | 'entregado';
+  tipo_entrega: string;
+  direccion_envio?: string;
+  repartidor_nombre?: string;
 }
 
 interface MyOrdersScreenProps {
@@ -72,14 +76,20 @@ export const MyOrdersScreen: React.FC<MyOrdersScreenProps> = ({ navigation }) =>
         return;
       }
 
-      // 2. Obtener las ventas del cliente con información del empleado
+      // 2. Obtener las ventas del cliente con información del empleado y repartidor
       const { data: ventasData, error: ventasError } = await supabase
         .from('venta')
         .select(`
           id_venta,
           fecha,
           total,
+          estado,
+          tipo_entrega,
+          direccion_envio,
           empleado:id_empleado (
+            nombre
+          ),
+          repartidor:id_repartidor (
             nombre
           )
         `)
@@ -125,6 +135,10 @@ export const MyOrdersScreen: React.FC<MyOrdersScreenProps> = ({ navigation }) =>
             total: venta.total,
             items,
             empleado_nombre: venta.empleado?.nombre,
+            estado: venta.estado || 'pendiente',
+            tipo_entrega: venta.tipo_entrega || 'Recoger en tienda',
+            direccion_envio: venta.direccion_envio,
+            repartidor_nombre: venta.repartidor?.nombre,
           };
         })
       );
@@ -205,14 +219,22 @@ export const MyOrdersScreen: React.FC<MyOrdersScreenProps> = ({ navigation }) =>
                 {order.items.length} {order.items.length === 1 ? 'producto' : 'productos'}
               </Text>
             </View>
-            {order.empleado_nombre && (
-              <View style={styles.summaryItem}>
-                <Ionicons name="person-outline" size={16} color={theme.textSecondary} />
-                <Text style={[styles.summaryText, { color: theme.textSecondary }]}>
-                  {order.empleado_nombre}
+            
+            {/* Estado del pedido */}
+            <View style={styles.summaryItem}>
+              <View style={[styles.statusBadge, { 
+                backgroundColor: order.estado === 'entregado' ? '#10b981' : 
+                                order.estado === 'en_ruta' ? '#3b82f6' : 
+                                order.estado === 'recogido' ? '#f59e0b' : '#6b7280'
+              }]}>
+                <Text style={[styles.statusText, { color: '#ffffff' }]}>
+                  {order.estado === 'entregado' ? '✓ Entregado' :
+                   order.estado === 'en_ruta' ? '🚚 En ruta' :
+                   order.estado === 'recogido' ? '📦 Recogido' : '⏳ Pendiente'}
                 </Text>
               </View>
-            )}
+            </View>
+            
             <View style={styles.summaryItem}>
               <Text style={[styles.orderTotal, { color: theme.primary }]}>
                 ${order.total.toLocaleString()}
@@ -252,6 +274,53 @@ export const MyOrdersScreen: React.FC<MyOrdersScreenProps> = ({ navigation }) =>
               <Text style={[styles.detailTotalAmount, { color: theme.primary }]}>
                 ${order.total.toLocaleString()}
               </Text>
+            </View>
+
+            {/* Información de entrega */}
+            <View style={[styles.deliveryInfo, { borderTopColor: theme.border, marginTop: spacing.md, paddingTop: spacing.md }]}>
+              <Text style={[styles.detailsTitle, { color: theme.text }]}>
+                Información de Entrega:
+              </Text>
+              
+              <View style={styles.deliveryItem}>
+                <Ionicons name="cube-outline" size={16} color={theme.textSecondary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.deliveryLabel, { color: theme.textSecondary }]}>
+                    Tipo de entrega:
+                  </Text>
+                  <Text style={[styles.deliveryValue, { color: theme.text }]}>
+                    {order.tipo_entrega}
+                  </Text>
+                </View>
+              </View>
+
+              {order.direccion_envio && (
+                <View style={styles.deliveryItem}>
+                  <Ionicons name="location-outline" size={16} color={theme.textSecondary} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.deliveryLabel, { color: theme.textSecondary }]}>
+                      Dirección:
+                    </Text>
+                    <Text style={[styles.deliveryValue, { color: theme.text }]}>
+                      {order.direccion_envio}
+                    </Text>
+                  </View>
+                </View>
+              )}
+
+              {order.repartidor_nombre && (
+                <View style={styles.deliveryItem}>
+                  <Ionicons name="person-outline" size={16} color={theme.textSecondary} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.deliveryLabel, { color: theme.textSecondary }]}>
+                      Repartidor:
+                    </Text>
+                    <Text style={[styles.deliveryValue, { color: theme.text }]}>
+                      {order.repartidor_nombre}
+                    </Text>
+                  </View>
+                </View>
+              )}
             </View>
           </View>
         )}
@@ -400,6 +469,15 @@ const styles = StyleSheet.create({
   summaryText: {
     fontSize: fontSize.sm,
   },
+  statusBadge: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.sm,
+  },
+  statusText: {
+    fontSize: fontSize.xs,
+    fontWeight: '600',
+  },
   orderTotal: {
     fontSize: fontSize.lg,
     fontWeight: 'bold',
@@ -453,6 +531,22 @@ const styles = StyleSheet.create({
   detailTotalAmount: {
     fontSize: fontSize.xl,
     fontWeight: 'bold',
+  },
+  deliveryInfo: {
+    borderTopWidth: 1,
+  },
+  deliveryItem: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+  },
+  deliveryLabel: {
+    fontSize: fontSize.xs,
+    fontWeight: '600',
+    marginBottom: spacing.xs,
+  },
+  deliveryValue: {
+    fontSize: fontSize.sm,
   },
   emptyContainer: {
     flex: 1,
