@@ -203,7 +203,7 @@ export const OrdersScreen: React.FC<OrdersScreenProps> = ({ navigation }) => {
             Total:
           </Text>
           <Text style={[styles.totalAmount, { color: theme.primary }]}>
-            ${(item.venta?.total || 0).toLocaleString()}
+            Bs {(item.venta?.total || 0).toLocaleString()}
           </Text>
         </View>
       </Card>
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   },
   filterText: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   listContent: {
     padding: spacing.md,
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   },
   orderId: {
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   orderDate: {
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: fontSize.xs,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   orderDetails: {
     gap: spacing.sm,
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
   },
   totalAmount: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   emptyContainer: {
     alignItems: 'center',

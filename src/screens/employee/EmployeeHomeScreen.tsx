@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: fontSize.xxxl,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginVertical: spacing.xs,
   },
   role: {
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   },
   statsTitle: {
     fontSize: fontSize.lg,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.md,
   },
   statsRow: {
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: fontSize.xxxl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   statLabel: {
     fontSize: fontSize.sm,
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   menuTitle: {
     flex: 1,
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   badge: {
     minWidth: 24,
@@ -241,6 +241,6 @@ const styles = StyleSheet.create({
   badgeText: {
     color: '#ffffff',
     fontSize: fontSize.xs,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
 });

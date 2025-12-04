@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: fontSize.xxxl,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   subtitle: {

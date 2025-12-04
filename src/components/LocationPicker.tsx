@@ -1,9 +1,33 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, Alert, TextInput, ScrollView, Image, GestureResponderEvent, Dimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useThemeStore } from '../store/themeStore';
 import { lightTheme, darkTheme, spacing, fontSize, borderRadius } from '../constants/theme';
+import Svg, { Circle, Path, G } from 'react-native-svg';
+
+// Bootstrap Icons profesionales con SVG
+const CrosshairIcon = ({ size = 24, color = '#000' }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <Circle cx="12" cy="12" r="8" />
+    <Path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+    <Circle cx="12" cy="12" r="2" fill={color} />
+  </Svg>
+);
+
+const MapFillIcon = ({ size = 24, color = '#000' }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+    <Path d="M3 6l6-3 6 3 6-3v12l-6 3-6-3-6 3V6z" strokeWidth="1.5" stroke={color} fill="none" />
+    <Path d="M9 9v6M15 9v6" strokeWidth="1.5" stroke={color} strokeLinecap="round" />
+  </Svg>
+);
+
+// Checkmark SVG profesional (bi-check2)
+const CheckmarkIcon = ({ size = 24, color = '#ffffff' }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M4 12l6 6 10-10" />
+  </Svg>
+);
 
 interface LocationPickerProps {
   value: string;
@@ -109,22 +133,22 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
           value={displayText} 
           editable={false} 
         />
-        <TouchableOpacity onPress={handleOpenMap} style={styles.button}>
-          <Ionicons name='map' size={20} color={theme.primary} />
+        <TouchableOpacity onPress={handleOpenMap} style={[styles.button, { minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' }]}>
+          <MapFillIcon size={24} color={theme.primary} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={handleUseCurrentLocation} style={styles.button}>
-          <Ionicons name='locate' size={20} color={theme.primary} />
+        <TouchableOpacity onPress={handleUseCurrentLocation} style={[styles.button, { minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' }]}>
+          <CrosshairIcon size={24} color={theme.primary} />
         </TouchableOpacity>
       </View>
 
       <Modal visible={showModal} animationType='slide' onRequestClose={() => setShowModal(false)}>
         <View style={[styles.modalContainer, { backgroundColor: theme.background }]}>
           <View style={[styles.modalHeader, { backgroundColor: theme.primary }]}>
-            <TouchableOpacity onPress={() => setShowModal(false)}>
-              <Ionicons name='close' size={28} color='#ffffff' />
+            <TouchableOpacity onPress={() => setShowModal(false)} style={{ padding: spacing.md, justifyContent: 'center', alignItems: 'center', minWidth: 56, minHeight: 56 }}>
+              <Text style={{ fontSize: 36, color: '#ffffff' }}>✕</Text>
             </TouchableOpacity>
             <Text style={styles.modalTitle}>Seleccionar Ubicación</Text>
-            <View style={{ width: 28 }} />
+            <View style={{ width: 48 }} />
           </View>
 
           <ScrollView style={styles.mapContainer} showsVerticalScrollIndicator={false}>
@@ -135,14 +159,14 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
                 style={[styles.zoomButton, { backgroundColor: theme.primary }]}
                 onPress={handleZoomIn}
               >
-                <Ionicons name='add' size={20} color='#ffffff' />
+                <MaterialCommunityIcons name='plus' size={20} color='#ffffff' />
               </TouchableOpacity>
               <Text style={[styles.zoomLevel, { color: theme.text }]}>Zoom: {mapZoom}</Text>
               <TouchableOpacity 
                 style={[styles.zoomButton, { backgroundColor: theme.primary }]}
                 onPress={handleZoomOut}
               >
-                <Ionicons name='remove' size={20} color='#ffffff' />
+                <MaterialCommunityIcons name='minus' size={20} color='#ffffff' />
               </TouchableOpacity>
             </View>
 
@@ -177,7 +201,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
 
           <View style={[styles.buttonContainer, { backgroundColor: theme.card, borderTopColor: theme.border }]}>
             <TouchableOpacity style={[styles.confirmButton, { backgroundColor: theme.success }]} onPress={handleConfirmLocation}>
-              <Ionicons name='checkmark' size={20} color='#ffffff' />
+              <CheckmarkIcon size={32} color='#ffffff' />
               <Text style={styles.buttonText}>Confirmar</Text>
             </TouchableOpacity>
           </View>
@@ -198,15 +222,15 @@ const styles = StyleSheet.create({
     gap: spacing.sm 
   },
   input: { fontSize: fontSize.md },
-  button: { padding: spacing.sm },
+  button: { padding: spacing.md, minWidth: 44, minHeight: 44 },
   modalContainer: { flex: 1 },
   modalHeader: { 
     flexDirection: 'row', 
     alignItems: 'center', 
     justifyContent: 'space-between', 
     paddingHorizontal: spacing.lg, 
-    paddingTop: spacing.xl, 
-    paddingBottom: spacing.md 
+    paddingTop: spacing.xl + 10, 
+    paddingBottom: spacing.lg 
   },
   modalTitle: { color: '#ffffff', fontSize: fontSize.lg, fontWeight: 'bold' },
   mapContainer: { flex: 1, padding: spacing.lg },

@@ -79,7 +79,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   const getTextStyle = (): TextStyle => {
     const baseStyle: TextStyle = {
-      fontWeight: '600',
+      fontWeight: '500',
     };
 
     // tamaño
@@ -115,7 +115,7 @@ export const Button: React.FC<ButtonProps> = ({
       ) : (
         <>
           {icon && <>{icon}</>}
-          <Text style={[getTextStyle(), textStyle, icon && { marginLeft: spacing.xs }]}>
+          <Text style={[getTextStyle(), textStyle, ...(icon ? [{ marginLeft: spacing.xs }] : [])]}>
             {title}
           </Text>
         </>

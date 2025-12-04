@@ -378,7 +378,7 @@ export const UsersManagementScreen: React.FC<UsersManagementScreenProps> = ({ na
             setModalVisible(true);
           }}
         >
-          <Ionicons name="add" size={24} color="#ffffff" />
+          <Text style={{ fontSize: 36, color: '#ffffff', fontWeight: 'bold' }}>+</Text>
         </TouchableOpacity>
       </View>
 
@@ -409,11 +409,12 @@ export const UsersManagementScreen: React.FC<UsersManagementScreenProps> = ({ na
                 setModalVisible(false);
                 resetForm();
               }}
+              style={styles.closeButton}
             >
-              <Ionicons name="close" size={28} color="#ffffff" />
+              <Text style={{ fontSize: 32, color: '#ffffff' }}>✕</Text>
             </TouchableOpacity>
             <Text style={styles.modalTitle}>Crear Nuevo Usuario</Text>
-            <View style={{ width: 28 }} />
+            <View style={{ width: 44 }} />
           </View>
 
           <ScrollView contentContainerStyle={styles.modalContent}>
@@ -510,7 +511,7 @@ export const UsersManagementScreen: React.FC<UsersManagementScreenProps> = ({ na
                   borderColor: theme.border,
                 },
               ]}
-              placeholder="+56 9 1234 5678"
+              placeholder="+591 1234 5678"
               placeholderTextColor={theme.textSecondary}
               value={formData.telefono}
               onChangeText={(text) => setFormData({ ...formData, telefono: text })}
@@ -553,20 +554,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.md,
+    paddingTop: spacing.xl + 10,
+    paddingBottom: spacing.lg,
   },
   headerTitle: {
     color: '#ffffff',
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   addButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
   listContent: {
     padding: spacing.lg,
@@ -585,7 +591,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   userUsername: {
@@ -598,7 +604,7 @@ const styles = StyleSheet.create({
   },
   roleText: {
     fontSize: fontSize.xs,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   userDetail: {
     fontSize: fontSize.sm,
@@ -629,7 +635,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   modalContainer: {
     flex: 1,
@@ -639,20 +645,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.md,
+    paddingTop: spacing.xl + 15,
+    paddingBottom: spacing.lg,
   },
   modalTitle: {
     color: '#ffffff',
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
+  },
+  closeButton: {
+    padding: spacing.md,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   modalContent: {
     padding: spacing.lg,
   },
   label: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.sm,
     marginTop: spacing.md,
   },
@@ -677,7 +688,7 @@ const styles = StyleSheet.create({
   },
   roleOptionText: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   createButton: {
     marginTop: spacing.xl,

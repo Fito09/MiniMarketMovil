@@ -15,6 +15,7 @@ import { useThemeStore } from '../../store/themeStore';
 import { useCartStore } from '../../store/cartStore';
 import { lightTheme, darkTheme, spacing, fontSize, borderRadius } from '../../constants/theme';
 import { Card } from '../../components/Card';
+import { PlusIcon, CartIcon } from '../../components/BootstrapIcons';
 import { supabase } from '../../lib/supabase';
 
 interface Product {
@@ -134,10 +135,10 @@ export const ClientHomeScreen: React.FC<ClientHomeScreenProps> = ({ navigation }
           </Text>
           <View style={styles.priceRow}>
             <Text style={[styles.originalPrice, { color: theme.textSecondary }]}>
-              ${promo.precio_original}
+              Bs {promo.precio_original}
             </Text>
             <Text style={[styles.discountPrice, { color: theme.error }]}>
-              ${promo.precio_con_descuento}
+              Bs {promo.precio_con_descuento}
             </Text>
           </View>
           <View style={[styles.discountBadge, { backgroundColor: theme.error }]}>
@@ -179,13 +180,13 @@ export const ClientHomeScreen: React.FC<ClientHomeScreenProps> = ({ navigation }
           )}
           <View style={styles.productFooter}>
             <Text style={[styles.productPrice, { color: theme.primary }]}>
-              ${product.precio.toLocaleString()}
+              Bs {product.precio.toLocaleString()}
             </Text>
             <TouchableOpacity
               style={[styles.addButton, { backgroundColor: theme.primary }]}
               onPress={() => handleAddToCart(product)}
             >
-              <Ionicons name="add" size={20} color="#ffffff" />
+              <PlusIcon size={20} color="#ffffff" />
             </TouchableOpacity>
           </View>
         </View>
@@ -205,7 +206,7 @@ export const ClientHomeScreen: React.FC<ClientHomeScreenProps> = ({ navigation }
             style={styles.cartButton}
             onPress={() => navigation.navigate('Cart')}
           >
-            <Ionicons name="cart-outline" size={28} color="#ffffff" />
+            <CartIcon size={28} color="#ffffff" />
             {getItemCount() > 0 && (
               <View style={styles.cartBadge}>
                 <Text style={styles.cartBadgeText}>{getItemCount()}</Text>
@@ -262,7 +263,8 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: spacing.lg,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.xxl,
+    paddingBottom: spacing.xl,
   },
   headerTop: {
     flexDirection: 'row',
@@ -278,7 +280,7 @@ const styles = StyleSheet.create({
   userName: {
     color: '#ffffff',
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   cartButton: {
     position: 'relative',
@@ -297,7 +299,7 @@ const styles = StyleSheet.create({
   cartBadgeText: {
     color: '#ffffff',
     fontSize: fontSize.xs,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   searchContainer: {
     flexDirection: 'row',
@@ -319,7 +321,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.md,
   },
   promoCard: {
@@ -334,7 +336,7 @@ const styles = StyleSheet.create({
   },
   promoName: {
     fontSize: fontSize.lg,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.sm,
   },
   priceRow: {
@@ -349,7 +351,7 @@ const styles = StyleSheet.create({
   },
   discountPrice: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   discountBadge: {
     alignSelf: 'flex-start',
@@ -360,7 +362,7 @@ const styles = StyleSheet.create({
   discountText: {
     color: '#ffffff',
     fontSize: fontSize.sm,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   productsGrid: {
     flexDirection: 'row',
@@ -387,7 +389,7 @@ const styles = StyleSheet.create({
   },
   productName: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.xs,
     minHeight: 32,
   },
@@ -402,7 +404,7 @@ const styles = StyleSheet.create({
   },
   productPrice: {
     fontSize: fontSize.md,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   addButton: {
     width: 32,

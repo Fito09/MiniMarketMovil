@@ -162,7 +162,7 @@ export const AllAttendanceScreen: React.FC<{ navigation: any }> = ({ navigation 
 
         <View style={styles.detailRow}>
           <Ionicons name="time-outline" size={16} color={theme.textSecondary} />
-          <Text style={[styles.detailText, { color: theme.primary, fontWeight: '600' }]}>
+          <Text style={[styles.detailText, { color: theme.primary, fontWeight: '500' }]}>
             Total: {calculateHours(item.hora_entrada, item.hora_salida)}
           </Text>
         </View>
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
   },
   filterText: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   summaryCard: {
     marginHorizontal: spacing.md,
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   },
   summaryTitle: {
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.md,
   },
   summaryRow: {
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   },
   summaryValue: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   listContent: {
     padding: spacing.md,
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   },
   employeeName: {
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   employeeCargo: {
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: fontSize.xs,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   attendanceDetails: {
     gap: spacing.sm,

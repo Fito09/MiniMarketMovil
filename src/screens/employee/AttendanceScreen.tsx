@@ -8,7 +8,6 @@ import {
   FlatList,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Location from 'expo-location';
 import { useAuthStore } from '../../store/authStore';
 import { useThemeStore } from '../../store/themeStore';
 import { lightTheme, darkTheme, spacing, fontSize, borderRadius } from '../../constants/theme';
@@ -17,6 +16,26 @@ import { Button } from '../../components/Button';
 import { supabase } from '../../lib/supabase';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+
+const EnterIcon = ({ color }: { color: string }) => (
+  <View style={{ width: 64, height: 64, justifyContent: 'center', alignItems: 'center' }}>
+    <View style={{ width: 50, height: 50, borderWidth: 3, borderColor: color, borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}>
+      <View style={{ width: 42, height: 3, backgroundColor: color, marginRight: 8 }} />
+      <View style={{ width: 15, height: 3, backgroundColor: color, position: 'absolute', right: 5, top: 15, transform: [{ rotate: '45deg' }] }} />
+      <View style={{ width: 15, height: 3, backgroundColor: color, position: 'absolute', right: 5, bottom: 15, transform: [{ rotate: '-45deg' }] }} />
+    </View>
+  </View>
+);
+
+const ExitIcon = ({ color }: { color: string }) => (
+  <View style={{ width: 64, height: 64, justifyContent: 'center', alignItems: 'center' }}>
+    <View style={{ width: 50, height: 50, borderWidth: 3, borderColor: color, borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}>
+      <View style={{ width: 42, height: 3, backgroundColor: color, marginLeft: 8 }} />
+      <View style={{ width: 15, height: 3, backgroundColor: color, position: 'absolute', left: 5, top: 15, transform: [{ rotate: '-45deg' }] }} />
+      <View style={{ width: 15, height: 3, backgroundColor: color, position: 'absolute', left: 5, bottom: 15, transform: [{ rotate: '45deg' }] }} />
+    </View>
+  </View>
+);
 
 interface Attendance {
   id_asistencia: number;
@@ -44,9 +63,9 @@ export const AttendanceScreen: React.FC = () => {
 
       // Cargar asistencia de hoy
       const { data: todayData } = await supabase
-        .from('Asistencia')
+        .from('asistencia')
         .select('*')
-        .eq('id_empleado', user.id_usuario)
+        .eq('id_empleado', user.id_empleado)
         .eq('fecha', today)
         .single();
 
@@ -54,9 +73,9 @@ export const AttendanceScreen: React.FC = () => {
 
       // Cargar historial (últimos 30 días)
       const { data: historyData } = await supabase
-        .from('Asistencia')
+        .from('asistencia')
         .select('*')
-        .eq('id_empleado', user.id_usuario)
+        .eq('id_empleado', user.id_empleado)
         .order('fecha', { ascending: false })
         .limit(30);
 
@@ -70,21 +89,6 @@ export const AttendanceScreen: React.FC = () => {
     loadAttendance();
   }, [user]);
 
-  const getLocation = async () => {
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        return null;
-      }
-
-      const location = await Location.getCurrentPositionAsync({});
-      return `${location.coords.latitude},${location.coords.longitude}`;
-    } catch (error) {
-      console.error('Error getting location:', error);
-      return null;
-    }
-  };
-
   const markEntry = async () => {
     if (!user) return;
 
@@ -94,19 +98,17 @@ export const AttendanceScreen: React.FC = () => {
     }
 
     setLoading(true);
-    const location = await getLocation();
     const today = new Date().toISOString().split('T')[0];
-    const now = new Date().toISOString().split('T')[1].split('.')[0];
+    const now = new Date().toISOString();
 
     try {
       const { error } = await supabase
-        .from('Asistencia')
+        .from('asistencia')
         .insert([
           {
-            id_empleado: user.id_usuario,
+            id_empleado: user.id_empleado,
             fecha: today,
             hora_entrada: now,
-            ubicacion_entrada: location,
           },
         ]);
 
@@ -136,15 +138,13 @@ export const AttendanceScreen: React.FC = () => {
     }
 
     setLoading(true);
-    const location = await getLocation();
-    const now = new Date().toISOString().split('T')[1].split('.')[0];
+    const now = new Date().toISOString();
 
     try {
       const { error } = await supabase
-        .from('Asistencia')
+        .from('asistencia')
         .update({
           hora_salida: now,
-          ubicacion_salida: location,
         })
         .eq('id_asistencia', todayAttendance.id_asistencia);
 
@@ -160,29 +160,43 @@ export const AttendanceScreen: React.FC = () => {
     }
   };
 
+  const formatTime = (timestamp: string | null) => {
+    if (!timestamp) return 'No registrada';
+    try {
+      const date = new Date(timestamp);
+      return format(date, 'HH:mm:ss');
+    } catch {
+      return 'No registrada';
+    }
+  };
+
   const renderHistoryItem = ({ item }: { item: Attendance }) => (
     <Card style={styles.historyCard}>
       <View style={styles.historyHeader}>
         <Text style={[styles.historyDate, { color: theme.text }]}>
-          {format(new Date(item.fecha), "EEEE, d 'de' MMMM", { locale: es })}
+          {format(new Date(item.fecha), "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}
         </Text>
       </View>
 
       <View style={styles.historyDetails}>
         <View style={styles.timeRow}>
-          <Ionicons name="log-in-outline" size={20} color={theme.success} />
-          <Text style={[styles.timeLabel, { color: theme.textSecondary }]}>Entrada:</Text>
-          <Text style={[styles.timeValue, { color: theme.text }]}>
-            {item.hora_entrada || 'No registrada'}
-          </Text>
+          <EnterIcon color={theme.success} />
+          <View style={styles.timeContent}>
+            <Text style={[styles.timeLabel, { color: theme.textSecondary }]}>Entrada</Text>
+            <Text style={[styles.timeValue, { color: theme.text }]}>
+              {formatTime(item.hora_entrada)}
+            </Text>
+          </View>
         </View>
 
         <View style={styles.timeRow}>
-          <Ionicons name="log-out-outline" size={20} color={theme.error} />
-          <Text style={[styles.timeLabel, { color: theme.textSecondary }]}>Salida:</Text>
-          <Text style={[styles.timeValue, { color: theme.text }]}>
-            {item.hora_salida || 'No registrada'}
-          </Text>
+          <ExitIcon color={theme.error} />
+          <View style={styles.timeContent}>
+            <Text style={[styles.timeLabel, { color: theme.textSecondary }]}>Salida</Text>
+            <Text style={[styles.timeValue, { color: theme.text }]}>
+              {formatTime(item.hora_salida)}
+            </Text>
+          </View>
         </View>
       </View>
     </Card>
@@ -201,26 +215,22 @@ export const AttendanceScreen: React.FC = () => {
 
           <View style={styles.statusContainer}>
             <View style={styles.statusItem}>
-              <View style={[styles.statusIcon, { backgroundColor: theme.success + '20' }]}>
-                <Ionicons name="log-in" size={32} color={theme.success} />
-              </View>
+              <EnterIcon color={theme.success} />
               <Text style={[styles.statusLabel, { color: theme.textSecondary }]}>
                 Entrada
               </Text>
               <Text style={[styles.statusTime, { color: theme.text }]}>
-                {todayAttendance?.hora_entrada || '--:--'}
+                {todayAttendance?.hora_entrada ? formatTime(todayAttendance.hora_entrada) : '--:--:--'}
               </Text>
             </View>
 
             <View style={styles.statusItem}>
-              <View style={[styles.statusIcon, { backgroundColor: theme.error + '20' }]}>
-                <Ionicons name="log-out" size={32} color={theme.error} />
-              </View>
+              <ExitIcon color={theme.error} />
               <Text style={[styles.statusLabel, { color: theme.textSecondary }]}>
                 Salida
               </Text>
               <Text style={[styles.statusTime, { color: theme.text }]}>
-                {todayAttendance?.hora_salida || '--:--'}
+                {todayAttendance?.hora_salida ? formatTime(todayAttendance.hora_salida) : '--:--:--'}
               </Text>
             </View>
           </View>
@@ -282,7 +292,7 @@ const styles = StyleSheet.create({
   },
   todayTitle: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   todayDate: {
@@ -311,7 +321,7 @@ const styles = StyleSheet.create({
   },
   statusTime: {
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   actions: {
     flexDirection: 'row',
@@ -325,7 +335,7 @@ const styles = StyleSheet.create({
   },
   historyTitle: {
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.md,
   },
   historyCard: {
@@ -336,7 +346,7 @@ const styles = StyleSheet.create({
   },
   historyDate: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
     textTransform: 'capitalize',
   },
   historyDetails: {
@@ -345,15 +355,26 @@ const styles = StyleSheet.create({
   timeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
+    marginBottom: spacing.md,
+  },
+  timeIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  timeContent: {
+    flex: 1,
   },
   timeLabel: {
     fontSize: fontSize.sm,
-    flex: 1,
+    marginBottom: spacing.xs,
   },
   timeValue: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   emptyContainer: {
     alignItems: 'center',

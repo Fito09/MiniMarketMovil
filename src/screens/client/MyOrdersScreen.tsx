@@ -13,6 +13,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useThemeStore } from '../../store/themeStore';
 import { lightTheme, darkTheme, spacing, fontSize, borderRadius } from '../../constants/theme';
 import { Card } from '../../components/Card';
+import { ChecklistIcon } from '../../components/BootstrapIcons';
 import { supabase } from '../../lib/supabase';
 
 interface OrderItem {
@@ -193,7 +194,7 @@ export const MyOrdersScreen: React.FC<MyOrdersScreenProps> = ({ navigation }) =>
           <View style={styles.orderHeader}>
             <View style={styles.orderHeaderLeft}>
               <View style={[styles.orderBadge, { backgroundColor: theme.primary }]}>
-                <Ionicons name="receipt-outline" size={20} color="#ffffff" />
+                <ChecklistIcon size={20} color="#ffffff" />
               </View>
               <View>
                 <Text style={[styles.orderNumber, { color: theme.text }]}>
@@ -237,7 +238,7 @@ export const MyOrdersScreen: React.FC<MyOrdersScreenProps> = ({ navigation }) =>
             
             <View style={styles.summaryItem}>
               <Text style={[styles.orderTotal, { color: theme.primary }]}>
-                ${order.total.toLocaleString()}
+                Bs {order.total.toLocaleString()}
               </Text>
             </View>
           </View>
@@ -263,7 +264,7 @@ export const MyOrdersScreen: React.FC<MyOrdersScreenProps> = ({ navigation }) =>
                   </Text>
                 </View>
                 <Text style={[styles.detailPrice, { color: theme.text }]}>
-                  ${item.subtotal.toLocaleString()}
+                  Bs {item.subtotal.toLocaleString()}
                 </Text>
               </View>
             ))}
@@ -272,7 +273,7 @@ export const MyOrdersScreen: React.FC<MyOrdersScreenProps> = ({ navigation }) =>
                 Total:
               </Text>
               <Text style={[styles.detailTotalAmount, { color: theme.primary }]}>
-                ${order.total.toLocaleString()}
+                Bs {order.total.toLocaleString()}
               </Text>
             </View>
 
@@ -397,12 +398,13 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: spacing.lg,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.xxl,
+    paddingBottom: spacing.xl,
   },
   headerTitle: {
     color: '#ffffff',
     fontSize: fontSize.xxl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   headerSubtitle: {
     color: '#ffffff',
@@ -447,7 +449,7 @@ const styles = StyleSheet.create({
   },
   orderNumber: {
     fontSize: fontSize.md,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   orderDate: {
     fontSize: fontSize.sm,
@@ -476,11 +478,11 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: fontSize.xs,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   orderTotal: {
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   orderDetails: {
     borderTopWidth: 1,
@@ -488,7 +490,7 @@ const styles = StyleSheet.create({
   },
   detailsTitle: {
     fontSize: fontSize.md,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.sm,
   },
   detailItem: {
@@ -504,7 +506,7 @@ const styles = StyleSheet.create({
   },
   detailQuantity: {
     fontSize: fontSize.sm,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginRight: spacing.sm,
     minWidth: 30,
   },
@@ -514,7 +516,7 @@ const styles = StyleSheet.create({
   },
   detailPrice: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   detailTotal: {
     flexDirection: 'row',
@@ -526,11 +528,11 @@ const styles = StyleSheet.create({
   },
   detailTotalLabel: {
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   detailTotalAmount: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   deliveryInfo: {
     borderTopWidth: 1,
@@ -542,7 +544,7 @@ const styles = StyleSheet.create({
   },
   deliveryLabel: {
     fontSize: fontSize.xs,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   deliveryValue: {
@@ -556,7 +558,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginTop: spacing.lg,
   },
   emptySubtitle: {
@@ -576,6 +578,6 @@ const styles = StyleSheet.create({
   shopButtonText: {
     color: '#ffffff',
     fontSize: fontSize.md,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
 });

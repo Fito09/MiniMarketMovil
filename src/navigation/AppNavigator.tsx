@@ -2,12 +2,14 @@ import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
 import { useCartStore } from '../store/cartStore';
-import { lightTheme, darkTheme } from '../constants/theme';
+import { lightTheme, darkTheme, spacing, fontSize } from '../constants/theme';
 import { Loading } from '../components/Loading';
+import { HouseIcon, BackpackIcon, PersonIcon, PeopleIcon, PlusIcon, SendIcon, BicycleIcon, ClockIcon, CartIcon, ChecklistIcon } from '../components/BootstrapIcons';
 
 // Ventana de autenticación
 import { LoginScreen } from '../screens/auth/LoginScreen';
@@ -48,9 +50,16 @@ const AdminTabNavigator = () => {
       screenOptions={{
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textSecondary,
+        tabBarLabelPosition: 'below-icon',
         tabBarStyle: {
           backgroundColor: theme.card,
           borderTopColor: theme.border,
+          height: 80,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '500',
+          marginBottom: 5,
         },
         headerStyle: {
           backgroundColor: theme.primary,
@@ -63,9 +72,7 @@ const AdminTabNavigator = () => {
         component={AdminHomeScreen}
         options={{
           title: 'Inicio',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <HouseIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -73,9 +80,7 @@ const AdminTabNavigator = () => {
         component={InventoryScreen}
         options={{
           title: 'Inventario',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="cube" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <BackpackIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -83,9 +88,7 @@ const AdminTabNavigator = () => {
         component={AllAttendanceScreen}
         options={{
           title: 'Asistencia',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="people" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <PeopleIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -93,9 +96,7 @@ const AdminTabNavigator = () => {
         component={UsersManagementScreen}
         options={{
           title: 'Usuarios',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-add" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <PlusIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -103,9 +104,7 @@ const AdminTabNavigator = () => {
         component={AssignDeliveriesScreen}
         options={{
           title: 'Asignar Repartos',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="send" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <SendIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -113,9 +112,7 @@ const AdminTabNavigator = () => {
         component={OrdersScreen}
         options={{
           title: 'Repartos',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="bicycle" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <BicycleIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -123,9 +120,7 @@ const AdminTabNavigator = () => {
         component={AttendanceScreen}
         options={{
           title: 'Mi Asistencia',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="time" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <ClockIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -133,9 +128,7 @@ const AdminTabNavigator = () => {
         component={ProfileScreen}
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <PersonIcon size={24} color={color} />,
         }}
       />
     </Tab.Navigator>
@@ -152,6 +145,7 @@ const EmployeeTabNavigator = () => {
       screenOptions={{
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textSecondary,
+        tabBarLabelPosition: 'below-icon',
         tabBarStyle: {
           backgroundColor: theme.card,
           borderTopColor: theme.border,
@@ -167,9 +161,7 @@ const EmployeeTabNavigator = () => {
         component={EmployeeHomeScreen}
         options={{
           title: 'Inicio',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <HouseIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -177,9 +169,7 @@ const EmployeeTabNavigator = () => {
         component={OrdersScreen}
         options={{
           title: 'Repartos',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="bicycle" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <BicycleIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -187,9 +177,7 @@ const EmployeeTabNavigator = () => {
         component={AttendanceScreen}
         options={{
           title: 'Asistencia',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="time" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <ClockIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -197,9 +185,7 @@ const EmployeeTabNavigator = () => {
         component={ProfileScreen}
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <PersonIcon size={24} color={color} />,
         }}
       />
     </Tab.Navigator>
@@ -226,14 +212,23 @@ const DeliveryTabNavigator = () => {
       screenOptions={{
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textSecondary,
+        tabBarLabelPosition: 'below-icon',
         tabBarStyle: {
           backgroundColor: theme.card,
           borderTopColor: theme.border,
+          height: 80,
+          padding: 10,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '500',
+          marginBottom: 5,
         },
         headerStyle: {
           backgroundColor: theme.primary,
         },
         headerTintColor: '#ffffff',
+        tabBarShowLabel: true,
       }}
     >
       <Tab.Screen
@@ -241,10 +236,16 @@ const DeliveryTabNavigator = () => {
         component={DeliveryHomeStackNavigator}
         options={{
           title: 'Repartos',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="bicycle" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <BicycleIcon size={24} color={color} />,
           headerShown: false,
+        }}
+      />
+      <Tab.Screen
+        name="Attendance"
+        component={AttendanceScreen}
+        options={{
+          title: 'Mi Asistencia',
+          tabBarIcon: ({ color }) => <ClockIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -252,9 +253,7 @@ const DeliveryTabNavigator = () => {
         component={ProfileScreen}
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <PersonIcon size={24} color={color} />,
         }}
       />
     </Tab.Navigator>
@@ -281,6 +280,7 @@ const ClientTabNavigator = () => {
       screenOptions={{
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textSecondary,
+        tabBarLabelPosition: 'below-icon',
         tabBarStyle: {
           backgroundColor: theme.card,
           borderTopColor: theme.border,
@@ -293,9 +293,7 @@ const ClientTabNavigator = () => {
         component={HomeStackNavigator}
         options={{
           title: 'Inicio',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <HouseIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -303,9 +301,7 @@ const ClientTabNavigator = () => {
         component={CartScreen}
         options={{
           title: 'Carrito',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="cart" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <CartIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -313,9 +309,7 @@ const ClientTabNavigator = () => {
         component={ClientOrdersScreen}
         options={{
           title: 'Mis Pedidos',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="receipt" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <ChecklistIcon size={24} color={color} />,
         }}
       />
       <Tab.Screen
@@ -323,9 +317,7 @@ const ClientTabNavigator = () => {
         component={ProfileScreen}
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <PersonIcon size={24} color={color} />,
         }}
       />
     </Tab.Navigator>
@@ -340,10 +332,13 @@ const ProfileScreen = ({ navigation }: any) => {
   const { setTheme, mode } = useThemeStore();
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.background, padding: 20 }}>
-      <Text style={{ color: theme.text, fontSize: 24, fontWeight: 'bold', marginBottom: 20 }}>
-        Perfil
-      </Text>
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <View style={{ backgroundColor: theme.primary, paddingHorizontal: spacing.lg, paddingTop: spacing.xxl, paddingBottom: spacing.xl }}>
+        <Text style={{ color: '#ffffff', fontSize: fontSize.xxl, fontWeight: '500' }}>
+          Perfil
+        </Text>
+      </View>
+      <View style={{ padding: 20 }}>
       <Text style={{ color: theme.text, marginBottom: 10 }}>Nombre: {user?.nombre}</Text>
       <Text style={{ color: theme.text, marginBottom: 10 }}>Usuario: {user?.usuario}</Text>
       <Text style={{ color: theme.text, marginBottom: 20 }}>Rol: {user?.rol}</Text>
@@ -373,6 +368,7 @@ const ProfileScreen = ({ navigation }: any) => {
       >
         <Text style={{ color: '#ffffff', textAlign: 'center' }}>Cerrar Sesión</Text>
       </TouchableOpacity>
+      </View>
     </View>
   );
 };
@@ -421,5 +417,3 @@ export const AppNavigator = () => {
     </NavigationContainer>
   );
 };
-
-import { View, Text, TouchableOpacity } from 'react-native';

@@ -13,6 +13,7 @@ import { useThemeStore } from '../../store/themeStore';
 import { lightTheme, darkTheme, spacing, fontSize, borderRadius } from '../../constants/theme';
 import { Card } from '../../components/Card';
 import { supabase } from '../../lib/supabase';
+import { BackpackIcon, SendIcon, PeopleIcon, BicycleIcon, ClockIcon } from '../../components/BootstrapIcons';
 
 interface AdminHomeScreenProps {
   navigation: any;
@@ -83,32 +84,32 @@ export const AdminHomeScreen: React.FC<AdminHomeScreenProps> = ({ navigation }) 
   const menuItems = [
     {
       title: 'Gestión de Inventario',
-      icon: 'cube-outline',
+      icon: BackpackIcon,
       color: theme.primary,
       onPress: () => navigation.navigate('Inventory'),
       badge: stats.productosStockBajo > 0 ? stats.productosStockBajo : undefined,
     },
     {
       title: 'Asignar Repartos',
-      icon: 'send-outline',
+      icon: SendIcon,
       color: theme.success,
       onPress: () => navigation.navigate('AssignDeliveries'),
     },
     {
       title: 'Asistencia de Empleados',
-      icon: 'people-outline',
+      icon: PeopleIcon,
       color: theme.secondary,
       onPress: () => navigation.navigate('AllAttendance'),
     },
     {
       title: 'Seguimiento de Repartos',
-      icon: 'bicycle-outline',
+      icon: BicycleIcon,
       color: theme.info,
       onPress: () => navigation.navigate('Orders'),
     },
     {
       title: 'Mi Asistencia',
-      icon: 'time-outline',
+      icon: ClockIcon,
       color: theme.warning,
       onPress: () => navigation.navigate('Attendance'),
     },
@@ -189,7 +190,7 @@ export const AdminHomeScreen: React.FC<AdminHomeScreenProps> = ({ navigation }) 
               activeOpacity={0.7}
             >
               <View style={[styles.iconContainer, { backgroundColor: item.color + '20' }]}>
-                <Ionicons name={item.icon as any} size={28} color={item.color} />
+                <item.icon size={32} color={item.color} />
               </View>
               <Text style={[styles.menuTitle, { color: theme.text }]}>
                 {item.title}
@@ -222,7 +223,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: fontSize.xxxl,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginVertical: spacing.xs,
   },
   role: {
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
   },
   statsTitle: {
     fontSize: fontSize.lg,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.md,
   },
   statsGrid: {
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: fontSize.xxxl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   statLabel: {
     fontSize: fontSize.sm,
@@ -275,7 +276,7 @@ const styles = StyleSheet.create({
   menuTitle: {
     flex: 1,
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   badge: {
     minWidth: 24,
@@ -288,6 +289,6 @@ const styles = StyleSheet.create({
   badgeText: {
     color: '#ffffff',
     fontSize: fontSize.xs,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
 });

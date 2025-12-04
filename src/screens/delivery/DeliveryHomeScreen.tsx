@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
-import * as Notifications from 'expo-notifications';
+// import * as Notifications from 'expo-notifications'; // Comentado: causa error en Expo Go SDK 53
 import { useAuthStore } from '../../store/authStore';
 import { useThemeStore } from '../../store/themeStore';
 import { useDeliveryStore, DeliveryOrder } from '../../store/deliveryStore';
@@ -42,7 +42,8 @@ export const DeliveryHomeScreen: React.FC<DeliveryHomeScreenProps> = ({ navigati
   useEffect(() => {
     const initialize = async () => {
       await requestLocationPermission();
-      await requestNotificationPermission();
+      // Comentado: requestNotificationPermission causa error en Expo Go SDK 53
+      // await requestNotificationPermission();
       await loadDeliveryOrders();
       startLocationUpdates();
     };
@@ -63,16 +64,17 @@ export const DeliveryHomeScreen: React.FC<DeliveryHomeScreenProps> = ({ navigati
     }
   };
 
-  const requestNotificationPermission = async () => {
-    try {
-      const { status } = await Notifications.requestPermissionsAsync();
-      if (status !== 'granted') {
-        console.log('Notification permission not granted');
-      }
-    } catch (error) {
-      console.error('Error requesting notification permission:', error);
-    }
-  };
+  // Comentado: causa error en Expo Go SDK 53
+  // const requestNotificationPermission = async () => {
+  //   try {
+  //     const { status } = await Notifications.requestPermissionsAsync();
+  //     if (status !== 'granted') {
+  //       console.log('Notification permission not granted');
+  //     }
+  //   } catch (error) {
+  //     console.error('Error requesting notification permission:', error);
+  //   }
+  // };
 
   const startLocationUpdates = async () => {
     try {
@@ -272,8 +274,8 @@ export const DeliveryHomeScreen: React.FC<DeliveryHomeScreenProps> = ({ navigati
 
           <View style={styles.detailRow}>
             <Ionicons name="cash" size={16} color={theme.primary} />
-            <Text style={[styles.detailText, { color: theme.primary, fontWeight: '600' }]}>
-              ${item.total.toLocaleString()}
+            <Text style={[styles.detailText, { color: theme.primary, fontWeight: '500' }]}>
+              Bs {item.total.toLocaleString()}
             </Text>
           </View>
         </View>
@@ -392,7 +394,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: '#ffffff',
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   refreshButton: {
     width: 44,
@@ -416,7 +418,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   statLabel: {
@@ -444,7 +446,7 @@ const styles = StyleSheet.create({
   },
   clientName: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   orderId: {
@@ -457,7 +459,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: fontSize.xs,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   orderDetails: {
     marginBottom: spacing.md,

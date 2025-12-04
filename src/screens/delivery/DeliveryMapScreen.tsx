@@ -201,8 +201,8 @@ export const DeliveryMapScreen: React.FC<DeliveryMapScreenProps> = ({ navigation
               Monto
             </Text>
           </View>
-          <Text style={[styles.infoValue, { color: theme.primary, fontWeight: '600' }]}>
-            ${order.total.toLocaleString()}
+          <Text style={[styles.infoValue, { color: theme.primary, fontWeight: '500' }]}>
+            Bs {order.total.toLocaleString()}
           </Text>
         </View>
       </View>
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: '#ffffff',
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   mapContainer: {
     height: 250,
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   },
   mapText: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
     marginTop: spacing.md,
   },
   mapSubtext: {
@@ -340,6 +340,6 @@ const styles = StyleSheet.create({
   callButtonText: {
     color: '#ffffff',
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

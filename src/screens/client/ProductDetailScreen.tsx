@@ -13,6 +13,7 @@ import { useThemeStore } from '../../store/themeStore';
 import { useCartStore } from '../../store/cartStore';
 import { lightTheme, darkTheme, spacing, fontSize, borderRadius } from '../../constants/theme';
 import { Card } from '../../components/Card';
+import { PlusIcon, MinusIcon, CloseIcon } from '../../components/BootstrapIcons';
 import { supabase } from '../../lib/supabase';
 
 interface Product {
@@ -114,7 +115,7 @@ export const ProductDetailScreen: React.FC<ProductDetailScreenProps> = ({ route,
       {/* Header */}
       <View style={[styles.header, { backgroundColor: theme.primary }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#ffffff" />
+          <CloseIcon size={24} color="#ffffff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Detalle del Producto</Text>
         <TouchableOpacity onPress={() => navigation.navigate('Cart')} style={styles.cartButton}>
@@ -157,7 +158,7 @@ export const ProductDetailScreen: React.FC<ProductDetailScreenProps> = ({ route,
               )}
             </View>
             <Text style={[styles.price, { color: theme.primary }]}>
-              ${product.precio.toLocaleString()}
+              Bs {product.precio.toLocaleString()}
             </Text>
           </View>
 
@@ -196,8 +197,7 @@ export const ProductDetailScreen: React.FC<ProductDetailScreenProps> = ({ route,
               onPress={decrementQuantity}
               disabled={quantity <= 1}
             >
-              <Ionicons 
-                name="remove" 
+              <MinusIcon 
                 size={24} 
                 color={quantity <= 1 ? theme.textSecondary : theme.text} 
               />
@@ -208,8 +208,7 @@ export const ProductDetailScreen: React.FC<ProductDetailScreenProps> = ({ route,
               onPress={incrementQuantity}
               disabled={quantity >= product.stock}
             >
-              <Ionicons 
-                name="add" 
+              <PlusIcon 
                 size={24} 
                 color={quantity >= product.stock ? theme.textSecondary : theme.text} 
               />
@@ -222,7 +221,7 @@ export const ProductDetailScreen: React.FC<ProductDetailScreenProps> = ({ route,
           <View style={styles.totalRow}>
             <Text style={[styles.totalLabel, { color: theme.textSecondary }]}>Total:</Text>
             <Text style={[styles.totalPrice, { color: theme.primary }]}>
-              ${(product.precio * quantity).toLocaleString()}
+              Bs {(product.precio * quantity).toLocaleString()}
             </Text>
           </View>
         </Card>
@@ -263,7 +262,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: '#ffffff',
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
     flex: 1,
     textAlign: 'center',
   },
@@ -285,7 +284,7 @@ const styles = StyleSheet.create({
   cartBadgeText: {
     color: '#ffffff',
     fontSize: fontSize.xs,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   scrollContent: {
     padding: spacing.lg,
@@ -318,7 +317,7 @@ const styles = StyleSheet.create({
   },
   productName: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.sm,
   },
   categoryBadge: {
@@ -332,7 +331,7 @@ const styles = StyleSheet.create({
   },
   price: {
     fontSize: fontSize.xxl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   divider: {
     height: 1,
@@ -350,7 +349,7 @@ const styles = StyleSheet.create({
   },
   infoValue: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   quantityCard: {
     marginBottom: spacing.lg,
@@ -358,7 +357,7 @@ const styles = StyleSheet.create({
   },
   quantityLabel: {
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.md,
   },
   quantitySelector: {
@@ -375,7 +374,7 @@ const styles = StyleSheet.create({
   },
   quantityText: {
     fontSize: fontSize.xxl,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginHorizontal: spacing.xl,
     minWidth: 40,
     textAlign: 'center',
@@ -394,7 +393,7 @@ const styles = StyleSheet.create({
   },
   totalPrice: {
     fontSize: fontSize.xxl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   footer: {
     padding: spacing.lg,
@@ -410,7 +409,7 @@ const styles = StyleSheet.create({
   addButtonText: {
     color: '#ffffff',
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginLeft: spacing.sm,
   },
   button: {
@@ -421,6 +420,6 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#ffffff',
     fontSize: fontSize.md,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
 });

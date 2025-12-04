@@ -1,23 +1,25 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
-  Image,
   TouchableOpacity,
+  ScrollView,
   Alert,
-  TextInput,
+  ActivityIndicator,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuthStore } from '../../store/authStore';
 import { useThemeStore } from '../../store/themeStore';
 import { useCartStore } from '../../store/cartStore';
 import { lightTheme, darkTheme, spacing, fontSize, borderRadius } from '../../constants/theme';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
 import { LocationPicker } from '../../components/LocationPicker';
+import { PlusIcon, MinusIcon } from '../../components/BootstrapIcons';
 import { supabase } from '../../lib/supabase';
+import { useAuthStore } from '../../store/authStore';
 
 const GOOGLE_MAPS_API_KEY = 'AIzaSyA6yEbJ-qo0hd0cwJiiptD4txGHlHk8_qY';
 
@@ -173,7 +175,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
               id_venta: (venta as any).id_venta,
               tipo: 'nuevo_pedido',
               titulo: '🚚 Nuevo Pedido Asignado',
-              mensaje: `Nuevo pedido para ${clienteInfo.nombre}. Total: $${total}`,
+              mensaje: `Nuevo pedido para ${clienteInfo.nombre}. Total: Bs ${total.toLocaleString()}`,
               leida: false,
               fecha: new Date().toISOString(),
             },
@@ -187,7 +189,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
       clearCart();
       Alert.alert(
         'Venta realizada',
-        `Tu venta #${(venta as any).id_venta} ha sido confirmada exitosamente por $${total}`,
+        `Tu venta #${(venta as any).id_venta} ha sido confirmada exitosamente por Bs ${total.toLocaleString()}`,
         [
           {
             text: 'Ver pedidos',
@@ -223,7 +225,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
             {item.nombre}
           </Text>
           <Text style={[styles.itemPrice, { color: theme.primary }]}>
-            ${item.precio.toLocaleString()}
+            Bs {item.precio.toLocaleString()}
           </Text>
 
           <View style={styles.quantityContainer}>
@@ -231,7 +233,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
               style={[styles.quantityButton, { backgroundColor: theme.surface }]}
               onPress={() => updateQuantity(item.id_producto, item.cantidad - 1)}
             >
-              <Ionicons name="remove" size={20} color={theme.text} />
+              <MinusIcon size={20} color={theme.text} />
             </TouchableOpacity>
 
             <Text style={[styles.quantity, { color: theme.text }]}>{item.cantidad}</Text>
@@ -241,7 +243,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
               onPress={() => updateQuantity(item.id_producto, item.cantidad + 1)}
               disabled={item.cantidad >= item.stock}
             >
-              <Ionicons name="add" size={20} color={theme.text} />
+              <PlusIcon size={20} color={theme.text} />
             </TouchableOpacity>
           </View>
         </View>
@@ -257,7 +259,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
       <View style={styles.itemFooter}>
         <Text style={[styles.subtotalLabel, { color: theme.textSecondary }]}>Subtotal:</Text>
         <Text style={[styles.subtotalValue, { color: theme.text }]}>
-          ${(item.precio * item.cantidad).toLocaleString()}
+          Bs {(item.precio * item.cantidad).toLocaleString()}
         </Text>
       </View>
     </Card>
@@ -363,7 +365,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ navigation }) => {
             <View style={styles.totalContainer}>
               <Text style={[styles.totalLabel, { color: theme.text }]}>Total:</Text>
               <Text style={[styles.totalValue, { color: theme.primary }]}>
-                ${total.toLocaleString()}
+                Bs {total.toLocaleString()}
               </Text>
             </View>
 
@@ -389,8 +391,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.md,
+    paddingTop: spacing.xxl,
+    paddingBottom: spacing.xl,
   },
   backButton: {
     padding: spacing.xs,
@@ -398,7 +400,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: '#ffffff',
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   listContent: {
     padding: spacing.lg,
@@ -428,12 +430,12 @@ const styles = StyleSheet.create({
   },
   itemName: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   itemPrice: {
     fontSize: fontSize.md,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.sm,
   },
   quantityContainer: {
@@ -450,7 +452,7 @@ const styles = StyleSheet.create({
   },
   quantity: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
     minWidth: 30,
     textAlign: 'center',
   },
@@ -469,7 +471,7 @@ const styles = StyleSheet.create({
   },
   subtotalValue: {
     fontSize: fontSize.md,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   emptyContainer: {
     flex: 1,
@@ -494,7 +496,7 @@ const styles = StyleSheet.create({
   },
   deliveryTitle: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.sm,
   },
   deliveryButtons: {
@@ -513,14 +515,14 @@ const styles = StyleSheet.create({
   },
   deliveryButtonText: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   addressContainer: {
     marginBottom: spacing.md,
   },
   addressLabel: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.sm,
   },
   addressInput: {
@@ -538,11 +540,11 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: fontSize.lg,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   totalValue: {
     fontSize: fontSize.xxl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   checkoutButton: {
     width: '100%',

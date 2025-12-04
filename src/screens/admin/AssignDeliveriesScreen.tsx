@@ -269,7 +269,7 @@ export const AssignDeliveriesScreen: React.FC<AssignDeliveriesScreenProps> = ({ 
             Total:
           </Text>
           <Text style={[styles.totalAmount, { color: theme.primary }]}>
-            ${(item.total || 0).toLocaleString()}
+            Bs {(item.total || 0).toLocaleString()}
           </Text>
         </View>
       </Card>
@@ -382,7 +382,7 @@ export const AssignDeliveriesScreen: React.FC<AssignDeliveriesScreenProps> = ({ 
                         Total:
                       </Text>
                       <Text style={[styles.detailValue, { color: theme.primary }]}>
-                        ${selectedSale.total.toLocaleString()}
+                        Bs {selectedSale.total.toLocaleString()}
                       </Text>
                     </View>
                     <View style={styles.detailRow}>
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
   },
   saleId: {
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   saleDate: {
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: fontSize.xs,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   saleDetails: {
     gap: spacing.sm,
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
   },
   assignedText: {
     fontSize: fontSize.xs,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   saleFooter: {
     flexDirection: 'row',
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
   },
   totalAmount: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   emptyContainer: {
     alignItems: 'center',
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   modalBody: {
     padding: spacing.lg,
@@ -544,7 +544,7 @@ const styles = StyleSheet.create({
   },
   selectedSaleTitle: {
     fontSize: fontSize.lg,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.md,
   },
   selectedSaleDetails: {
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
     minWidth: 80,
   },
   detailValue: {
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
   },
   selectDeliveryTitle: {
     fontSize: fontSize.lg,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.md,
   },
   deliveryOption: {
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
   },
   deliveryName: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   deliveryUsername: {

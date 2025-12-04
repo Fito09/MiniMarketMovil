@@ -219,7 +219,7 @@ export const InventoryScreen: React.FC<{ navigation: any }> = ({ navigation }) =
         <View style={styles.detailRow}>
           <Text style={[styles.detailLabel, { color: theme.textSecondary }]}>Precio:</Text>
           <Text style={[styles.detailValue, { color: theme.primary }]}>
-            ${item.precio.toLocaleString()}
+            Bs {item.precio.toLocaleString()}
           </Text>
         </View>
         <View style={styles.detailRow}>
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   },
   productName: {
     fontSize: fontSize.lg,
-    fontWeight: 'bold',
+    fontWeight: '500',
     marginBottom: spacing.xs,
   },
   productCode: {
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
   },
   detailValue: {
     fontSize: fontSize.md,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   productActions: {
     flexDirection: 'row',
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
   },
   actionButtonText: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   emptyContainer: {
     alignItems: 'center',
@@ -531,14 +531,14 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: fontSize.xl,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   modalBody: {
     padding: spacing.lg,
   },
   inputLabel: {
     fontSize: fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: spacing.xs,
     marginTop: spacing.sm,
   },
